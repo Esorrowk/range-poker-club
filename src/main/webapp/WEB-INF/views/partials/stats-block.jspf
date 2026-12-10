@@ -1,0 +1,99 @@
+<%-- Блок статистики игрока: плитки, график рейтинга, кольца. Ожидает ${stats} и ${results}. --%>
+<div class="stats">
+    <div class="stat accent">
+        <span>Рейтинг RANGE <svg><use href="${ic}#i-crown"/></svg></span>
+        <b class="mono">${stats.ratingHistory[fn:length(stats.ratingHistory) - 1]}</b>
+        <small><c:choose><c:when test="${stats.ratingPosition > 0}">${stats.ratingPosition}-е место из ${stats.totalPlayers}</c:when><c:otherwise>вне рейтинга</c:otherwise></c:choose></small>
+    </div>
+    <div class="stat">
+        <span>Турниров сыграно <svg><use href="${ic}#i-calendar"/></svg></span>
+        <b class="mono">${stats.tournaments}</b>
+        <small><c:choose><c:when test="${stats.upcoming > 0}">${stats.upcoming} в расписании</c:when><c:otherwise>нет предстоящих</c:otherwise></c:choose></small>
+    </div>
+    <div class="stat">
+        <span>Победы <svg><use href="${ic}#i-trophy"/></svg></span>
+        <b class="mono">${stats.wins}</b>
+        <small>${stats.podiums} раз в топ-3</small>
+    </div>
+    <div class="stat">
+        <span>Нокауты <svg><use href="${ic}#i-cross"/></svg></span>
+        <b class="mono">${stats.knockouts}</b>
+        <small>выбитых соперников</small>
+    </div>
+</div>
+
+<div class="grid grid-side" style="margin-bottom:22px">
+    <div class="card">
+        <div class="card-title">
+            <h3>Динамика рейтинга</h3>
+            <span class="badge badge-gold">+${stats.totalPoints} очков за сезон</span>
+        </div>
+        <c:choose>
+            <c:when test="${stats.hasGames}">
+                <svg class="chart" viewBox="0 0 600 220" role="img" aria-label="График рейтинга игрока">
+                    <defs>
+                        <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#e6bc63" stop-opacity=".35"/>
+                            <stop offset="1" stop-color="#e6bc63" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <line class="grid-line" x1="24" y1="24" x2="576" y2="24"/>
+                    <line class="grid-line" x1="24" y1="110" x2="576" y2="110"/>
+                    <line class="grid-line" x1="24" y1="196" x2="576" y2="196"/>
+                    <text x="24" y="16">${stats.chartMax}</text>
+                    <text x="24" y="214">${stats.chartMin}</text>
+                    <polygon class="area" points="${stats.chartArea}"/>
+                    <polyline class="line" points="${stats.chartPoints}"/>
+                    <c:forEach var="d" items="${stats.chartDots}">
+                        <circle class="dot" cx="${d[0]}" cy="${d[1]}" r="4.5" data-tip="<c:out value='${d[3]}'/>" data-value="${d[2]}"/>
+                    </c:forEach>
+                </svg>
+            </c:when>
+            <c:otherwise>
+                <div class="empty"><svg><use href="${ic}#i-chart"/></svg>
+                    <p>График появится после первого сыгранного турнира.</p>
+                    <a class="btn btn-primary btn-sm" href="${ctx}/tournaments">Выбрать турнир</a></div>
+            </c:otherwise>
+        </c:choose>
+    </div>
+    <div class="card">
+        <h3>Эффективность</h3>
+        <div class="rings mt-3">
+            <div><div class="ring" style="--p:${stats.winRate}"><b>${stats.winRate}%</b></div><div class="muted">побед</div></div>
+            <div><div class="ring green" style="--p:${stats.podiumRate}"><b>${stats.podiumRate}%</b></div><div class="muted">в топ-3</div></div>
+        </div>
+        <hr class="divider" style="margin:24px 0 16px">
+        <div class="summary-line"><span>Финальные столы (топ-9)</span><b>${stats.finalTables} · ${stats.finalTableRate}%</b></div>
+        <div class="summary-line"><span>Среднее место</span><b>${stats.avgPlaceText}</b></div>
+        <div class="summary-line"><span>Лучший результат</span><b>${stats.bestPlaceText}</b></div>
+        <div class="summary-line" style="border:0"><span>Очков за турнир</span><b>${stats.avgPoints}</b></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title"><h3>История турниров</h3><span class="muted small">${fn:length(results)} результатов</span></div>
+    <c:choose>
+        <c:when test="${empty results}">
+            <div class="empty"><svg><use href="${ic}#i-trophy"/></svg><p>Здесь появятся результаты сыгранных турниров.</p></div>
+        </c:when>
+        <c:otherwise>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Дата</th><th>Турнир</th><th class="num">Место</th><th class="num">Игроков</th><th class="num">Нокауты</th><th class="num">Очки</th></tr></thead>
+                    <tbody>
+                    <c:forEach var="r" items="${results}">
+                        <tr>
+                            <td class="muted nowrap">${r.tournamentDate}</td>
+                            <td><a href="${ctx}/tournaments/view?id=${r.tournamentId}"><c:out value="${r.tournamentTitle}"/></a></td>
+                            <td class="num"><span class="medal-dot ${r.medal}">${r.place}</span></td>
+                            <td class="num muted">${r.fieldSize}</td>
+                            <td class="num">${r.knockouts}</td>
+                            <td class="num gold"><b>+${r.points}</b></td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</div>

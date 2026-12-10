@@ -1,0 +1,7 @@
+<nav class="tabs">
+    <a href="${ctx}/admin" class="${tab == '/' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-dashboard"/></svg>Сводка</a>
+    <a href="${ctx}/admin/tournaments" class="${tab == '/tournaments' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-calendar"/></svg>Турниры</a>
+    <a href="${ctx}/admin/users" class="${tab == '/users' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-users"/></svg>Игроки</a>
+    <a href="${ctx}/admin/requests" class="${tab == '/requests' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-inbox"/></svg>Заявки
+        <c:if test="${newRequests + unreadFeedback > 0}"><span class="count">${newRequests + unreadFeedback}</span></c:if></a>
+</nav>

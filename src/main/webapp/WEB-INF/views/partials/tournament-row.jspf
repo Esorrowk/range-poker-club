@@ -1,0 +1,21 @@
+<a class="t-row" href="${ctx}/tournaments/view?id=${t.id}">
+    <div class="t-date"><b>${t.day}</b><span>${t.month}</span><small>${t.weekday}</small></div>
+    <div class="t-info">
+        <h3><c:out value="${t.title}"/></h3>
+        <div class="t-meta">
+            <span><svg><use href="${ic}#i-clock"/></svg>${t.time}</span>
+            <span><svg><use href="${ic}#i-layers"/></svg>${t.formatLabel}</span>
+            <span><svg><use href="${ic}#i-target"/></svg>Стек ${t.stackText}</span>
+            <c:if test="${not empty t.clubAddress}"><span><svg><use href="${ic}#i-pin"/></svg><c:out value="${t.clubCity}"/>, <c:out value="${t.clubAddress}"/></span></c:if>
+        </div>
+    </div>
+    <div class="t-buyin"><b>${t.buyInText}</b><span>фишек взнос</span></div>
+    <div class="t-seats">
+        <c:choose>
+            <c:when test="${t.full}"><span class="badge badge-red">Мест нет</span></c:when>
+            <c:otherwise><span class="badge ${t.fillPercent >= 70 ? 'badge-gold' : 'badge-green'} badge-dot">${t.spotsLeft} мест</span></c:otherwise>
+        </c:choose>
+        <div class="bar ${t.fillPercent >= 70 ? 'hot' : ''}"><i style="width:${t.fillPercent}%"></i></div>
+        <small>${t.registeredCount} из ${t.maxPlayers} игроков</small>
+    </div>
+</a>

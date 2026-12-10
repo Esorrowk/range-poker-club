@@ -1,0 +1,47 @@
+<%-- Поля формы турнира. Ожидает ${ft} (турнир или пусто) и ${clubs}. --%>
+<div class="field">
+    <label>Название</label>
+    <input class="input" name="title" required maxlength="80" value="${fn:escapeXml(ft.title)}" placeholder="RANGE Weekly Classic">
+</div>
+<div class="form-row">
+    <div class="field">
+        <label>Формат</label>
+        <select class="input" name="format">
+            <c:forEach var="f" items="FREEZEOUT,KNOCKOUT,DEEPSTACK,TURBO">
+                <option value="${f}" ${ft.format == f ? 'selected' : ''}>${fn:substring(f, 0, 1)}${fn:toLowerCase(fn:substring(f, 1, 20))}</option>
+            </c:forEach>
+        </select>
+    </div>
+    <div class="field">
+        <label>Начало</label>
+        <input class="input" type="datetime-local" name="startAt" required value="${ft.startInput}">
+    </div>
+</div>
+<div class="form-row">
+    <div class="field">
+        <label>Взнос, фишек</label>
+        <input class="input" type="number" name="buyIn" min="0" step="100" required value="${empty ft ? 1000 : ft.buyIn}">
+    </div>
+    <div class="field">
+        <label>Стартовый стек</label>
+        <input class="input" type="number" name="startingStack" min="1000" step="1000" required value="${empty ft ? 20000 : ft.startingStack}">
+    </div>
+</div>
+<div class="form-row">
+    <div class="field">
+        <label>Мест</label>
+        <input class="input" type="number" name="maxPlayers" min="2" max="500" required value="${empty ft ? 27 : ft.maxPlayers}">
+    </div>
+    <div class="field">
+        <label>Клуб</label>
+        <select class="input" name="clubId">
+            <c:forEach var="cl" items="${clubs}">
+                <option value="${cl.id}" ${ft.clubId == cl.id ? 'selected' : ''}><c:out value="${cl.city}"/>, <c:out value="${cl.address}"/></option>
+            </c:forEach>
+        </select>
+    </div>
+</div>
+<div class="field">
+    <label>Описание</label>
+    <textarea class="input" name="description" maxlength="1000"><c:out value="${ft.description}"/></textarea>
+</div>
