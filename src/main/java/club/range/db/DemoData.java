@@ -3,15 +3,14 @@ package club.range.db;
 import club.range.dao.ClubDao;
 import club.range.dao.FeedbackDao;
 import club.range.dao.FranchiseDao;
-import club.range.dao.PackageDao;
 import club.range.dao.RegistrationDao;
+import club.range.dao.TicketDao;
 import club.range.dao.TournamentDao;
-import club.range.dao.TransactionDao;
 import club.range.dao.UserDao;
-import club.range.model.ChipPackage;
 import club.range.model.Club;
 import club.range.model.Feedback;
 import club.range.model.FranchiseRequest;
+import club.range.model.Ticket;
 import club.range.model.Tournament;
 import club.range.model.User;
 import club.range.service.TournamentService;
@@ -30,8 +29,8 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Наполнение пустой базы демонстрационными данными: клубы, пакеты фишек,
- * игроки, прошедшие турниры с результатами и предстоящие турниры.
+ * Наполнение пустой базы демонстрационными данными: клубы, игроки,
+ * прошедшие турниры с результатами, предстоящие турниры и купленные билеты.
  * <p>
  * Тестовые учётные записи:
  *   admin@range.club  / admin123   — администратор
@@ -44,16 +43,13 @@ final class DemoData {
 
     private final Random rnd = new Random(42);
     private final UserDao users = new UserDao();
-    private final TransactionDao tx = new TransactionDao();
+    private final TicketDao tickets = new TicketDao();
     private final RegistrationDao regs = new RegistrationDao();
     private final TournamentDao tournaments = new TournamentDao();
 
-    private final Map<Integer, Integer> balance = new HashMap<>();
     private final Map<Integer, Integer> rating = new HashMap<>();
     private final Map<Integer, Double> skill = new HashMap<>();
     private final List<Integer> clubIds = new ArrayList<>();
-    private ChipPackage topUpPackage;
-    private int topUpPackageId;
 
     private DemoData() { }
 
@@ -67,13 +63,11 @@ final class DemoData {
 
     private void run() {
         clubs();
-        packages();
         List<Integer> players = players();
         finishedTournaments(players);
         upcomingTournaments(players);
         requests();
-        // итоговый баланс и рейтинг
-        balance.forEach((id, b) -> Jdbc.update("UPDATE users SET chip_balance = ? WHERE id = ?", b, id));
+        // итоговый рейтинг
         rating.forEach((id, r) -> Jdbc.update("UPDATE users SET rating = ? WHERE id = ?", r, id));
     }
 
@@ -102,26 +96,6 @@ final class DemoData {
         c.setMain(main);
         c.setFranchise(fr);
         return c;
-    }
-
-    private void packages() {
-        PackageDao dao = new PackageDao();
-        dao.create(pack("Старт", 1000, 0, 990, "Хватит на первый турнир и знакомство с клубом", false));
-        dao.create(pack("Игрок", 3000, 300, 2790, "Пара турниров в неделю + бонус 10%", false));
-        topUpPackage = pack("Турнирный", 6000, 1000, 4990, "Самый популярный выбор постоянных игроков", true);
-        topUpPackageId = dao.create(topUpPackage);
-        dao.create(pack("Сезон", 15000, 3500, 11990, "Весь игровой сезон: максимальная выгода и бонус 23%", false));
-    }
-
-    private static ChipPackage pack(String name, int chips, int bonus, int price, String descr, boolean popular) {
-        ChipPackage p = new ChipPackage();
-        p.setName(name);
-        p.setChips(chips);
-        p.setBonusChips(bonus);
-        p.setPriceRub(price);
-        p.setDescription(descr);
-        p.setPopular(popular);
-        return p;
     }
 
     // ------------------------------------------------------------------
@@ -162,8 +136,6 @@ final class DemoData {
             setCreated(id, created);
             skill.put(id, Double.parseDouble(d[4]));
             rating.put(id, 1000);
-            balance.put(id, 0);
-            credit(id, 500, "BONUS", "Приветственный бонус RANGE", created);
             ids.add(id);
         }
         return ids;
@@ -186,42 +158,36 @@ final class DemoData {
         Jdbc.update("UPDATE users SET created_at = ? WHERE id = ?", Dates.toDb(t), userId);
     }
 
-    private void credit(int userId, int amount, String type, String descr, LocalDateTime at) {
-        balance.merge(userId, amount, Integer::sum);
-        tx.addAt(userId, amount, type, descr, Dates.toDb(at));
-    }
-
-    /** Если фишек не хватает на взнос — игрок покупает пакет «Турнирный». */
-    private void ensureBalance(int userId, int needed, LocalDateTime at) {
-        while (balance.get(userId) < needed) {
-            LocalDateTime t = at.minusHours(2 + rnd.nextInt(30));
-            boolean card = rnd.nextInt(3) > 0;
-            int orderId = Jdbc.insert("""
-                    INSERT INTO orders (user_id, package_id, chips, amount_rub, payment_method, card_last4, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, 'PAID', ?)""",
-                    userId, topUpPackageId, topUpPackage.getTotalChips(), topUpPackage.getPriceRub(),
-                    card ? "CARD" : "SBP", card ? String.format("%04d", rnd.nextInt(10000)) : null, Dates.toDb(t));
-            credit(userId, topUpPackage.getTotalChips(), "PURCHASE",
-                    "Пакет «Турнирный», заказ " + String.format("R-%06d", orderId), t);
-        }
+    /** Купленный билет: оплата картой, через СБП или без оплаты, если вход бесплатный. */
+    private int ticket(int userId, int tournamentId, int price, LocalDateTime at) {
+        boolean card = rnd.nextInt(3) > 0;
+        Ticket k = new Ticket();
+        k.setUserId(userId);
+        k.setTournamentId(tournamentId);
+        k.setAmountRub(price);
+        k.setPaymentMethod(price == 0 ? "FREE" : card ? "CARD" : "SBP");
+        k.setCardLast4(price > 0 && card ? String.format("%04d", rnd.nextInt(10000)) : null);
+        k.setCreatedAt(Dates.toDb(at));
+        return tickets.create(k);
     }
 
     // ------------------------------------------------------------------
 
     private static final String[][] SERIES = {
-            {"RANGE Weekly Classic", "FREEZEOUT", "1000", "20000"},
-            {"Knockout Night", "KNOCKOUT", "1500", "25000"},
-            {"Deepstack Sunday", "DEEPSTACK", "2000", "40000"},
-            {"Friday Turbo", "TURBO", "500", "10000"},
-            {"Новичковый турнир", "FREEZEOUT", "500", "15000"},
-            {"Main Event сезона", "DEEPSTACK", "3000", "50000"},
+            // название, формат, цена билета в рублях (0 — бесплатно), стартовый стек
+            {"RANGE Weekly Classic", "FREEZEOUT", "990", "20000"},
+            {"Knockout Night", "KNOCKOUT", "1290", "25000"},
+            {"Deepstack Sunday", "DEEPSTACK", "1490", "40000"},
+            {"Friday Turbo", "TURBO", "690", "10000"},
+            {"Новичковый турнир", "FREEZEOUT", "0", "15000"},
+            {"Main Event сезона", "DEEPSTACK", "2990", "50000"},
     };
 
     private Tournament tournament(String[] s, LocalDateTime start, int max, String status, int clubIdx, String suffix) {
         Tournament t = new Tournament();
         t.setTitle(s[0] + suffix);
         t.setFormat(s[1]);
-        t.setBuyIn(Integer.parseInt(s[2]));
+        t.setPriceRub(Integer.parseInt(s[2]));
         t.setStartingStack(Integer.parseInt(s[3]));
         t.setMaxPlayers(max);
         t.setStartAt(Dates.toDb(start));
@@ -260,12 +226,11 @@ final class DemoData {
             if (i % 6 != 3) field_.add(demo);
             for (int p : pool) if (field_.size() < field) field_.add(p);
 
-            // регистрация и взносы
+            // билеты участников
             Map<Integer, Integer> regIds = new HashMap<>();
             for (int uid : field_) {
                 LocalDateTime regAt = start.minusDays(1 + rnd.nextInt(4)).withHour(10 + rnd.nextInt(12));
-                ensureBalance(uid, t.getBuyIn(), regAt);
-                credit(uid, -t.getBuyIn(), "BUYIN", "Взнос: " + t.getTitle(), regAt);
+                ticket(uid, tid, t.getPriceRub(), regAt);
                 regs.createAt(tid, uid, Dates.toDb(regAt));
             }
             for (var r : regs.listByTournament(tid)) regIds.put(r.getUserId(), r.getId());
@@ -315,10 +280,11 @@ final class DemoData {
             if (i == 0 || i == 3 || i == 7) field.add(0, demo);
             for (int uid : field) {
                 LocalDateTime regAt = LocalDateTime.now().minusHours(1 + rnd.nextInt(72));
-                ensureBalance(uid, t.getBuyIn(), regAt);
-                credit(uid, -t.getBuyIn(), "BUYIN", "Взнос: " + t.getTitle(), regAt);
+                ticket(uid, tid, t.getPriceRub(), regAt);
                 regs.createAt(tid, uid, Dates.toDb(regAt));
             }
+            // пример возвращённого билета в кабинете демо-игрока
+            if (i == 2) tickets.refund(ticket(demo, tid, t.getPriceRub(), LocalDateTime.now().minusHours(50)));
         }
     }
 
@@ -353,7 +319,7 @@ final class DemoData {
         m2.setName("Светлана");
         m2.setEmail("sveta@example.com");
         m2.setTopic("Корпоратив");
-        m2.setMessage("Хотим провести корпоративный турнир на 20 человек в январе. Какие условия?");
+        m2.setMessage("Хотим провести корпоративный турнир на 20 человек в следующем месяце. Какие условия?");
         fb.create(m2);
     }
 }

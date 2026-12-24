@@ -20,7 +20,6 @@
                 <ul>
                     <li><a href="${ctx}/tournaments">Расписание турниров</a></li>
                     <li><a href="${ctx}/rating">Рейтинг игроков</a></li>
-                    <li><a href="${ctx}/chips">Клубные фишки</a></li>
                     <li><a href="${ctx}/rules">Правила клуба</a></li>
                 </ul>
             </div>
@@ -43,7 +42,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <span>© 2026 RANGE poker club. Спортивный покер — интеллектуальная игра, не являющаяся азартной. Фишки не имеют денежной стоимости. 18+</span>
+            <span>© 2026 RANGE poker club. Спортивный покер — интеллектуальная игра, не являющаяся азартной. Денежных призов нет. 18+</span>
             <span>Курсовой проект · Java Servlets + JSP + JDBC</span>
         </div>
     </div>

@@ -55,7 +55,7 @@
                     <span>Мне исполнилось 18 лет. Я согласен с <a href="${ctx}/rules" target="_blank">правилами клуба</a> и обработкой персональных данных.</span>
                 </label>
                 <c:if test="${not empty errors.adult}"><span class="error red small" style="margin-top:-10px">${errors.adult}</span></c:if>
-                <button class="btn btn-primary btn-lg btn-block" type="submit">Создать аккаунт и получить 500 фишек</button>
+                <button class="btn btn-primary btn-lg btn-block" type="submit">Создать аккаунт</button>
             </form>
         </div>
     </div>

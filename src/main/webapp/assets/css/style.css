@@ -147,7 +147,7 @@ p { margin: 0 0 1em; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 14px 6px 8px;
+    padding: 6px 14px 6px 12px;
     border-radius: 999px;
     background: var(--gold-soft);
     border: 1px solid rgba(230, 188, 99, .25);
@@ -156,7 +156,7 @@ p { margin: 0 0 1em; }
     font-size: .92rem;
 }
 .balance-pill:hover { color: #f3d08a; border-color: rgba(230, 188, 99, .5); }
-.balance-pill .chip-ico { width: 22px; height: 22px; }
+.balance-pill .pill-ico { width: 22px; height: 22px; }
 
 .user-menu { position: relative; }
 .avatar {
@@ -481,9 +481,9 @@ p { margin: 0 0 1em; }
 .t-meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .88rem; }
 .t-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .t-meta svg { width: 15px; height: 15px; opacity: .8; }
-.t-buyin { text-align: right; }
-.t-buyin b { display: block; font-family: var(--font-head); font-size: 1.1rem; color: var(--gold); }
-.t-buyin span { font-size: .78rem; color: var(--muted); }
+.t-price { text-align: right; }
+.t-price b { display: block; font-family: var(--font-head); font-size: 1.1rem; color: var(--gold); }
+.t-price span { font-size: .78rem; color: var(--muted); }
 .t-seats { width: 150px; }
 .t-seats .bar { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; margin: 6px 0; }
 .t-seats .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #a7f3d0); }
@@ -515,47 +515,64 @@ p { margin: 0 0 1em; }
 .kv span { display: block; font-size: .8rem; color: var(--muted); }
 .kv b { font-family: var(--font-head); font-size: 1.15rem; font-weight: 600; }
 
-/* ----------------------------- Пакеты фишек ----------------------------- */
+/* ----------------------------- Билеты ----------------------------- */
 
-.packages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-.package {
+.ticket {
+    display: grid;
+    grid-template-columns: 1fr 170px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid rgba(230, 188, 99, .4);
+    background:
+        radial-gradient(420px 220px at 0 0, rgba(15, 92, 62, .5), transparent 70%),
+        linear-gradient(180deg, var(--surface-2), var(--surface));
+    color: var(--text);
+}
+/* вырезы на линии отрыва */
+.ticket::before, .ticket::after {
+    content: "";
+    position: absolute;
+    right: 158px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid rgba(230, 188, 99, .4);
+}
+.ticket::before { top: -13px; }
+.ticket::after { bottom: -13px; }
+.ticket-main { padding: 26px 28px; min-width: 0; }
+.ticket-main h3 { margin: 14px 0 10px; font-size: 1.3rem; }
+.ticket .t-meta { gap: 6px 16px; }
+.ticket-main h3 a { color: inherit; }
+.ticket-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ticket-brand { font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.ticket-foot { display: flex; gap: 12px 28px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+.ticket-foot b { display: block; font-size: .92rem; color: var(--text); }
+.ticket-stub {
     display: flex;
     flex-direction: column;
-    padding: 30px 26px;
-    border-radius: 22px;
-    background: linear-gradient(180deg, var(--surface-2), var(--surface));
-    border: 1px solid var(--line);
-    position: relative;
-    transition: transform .25s, border-color .25s;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 22px 14px;
+    text-align: center;
+    border-left: 2px dashed rgba(230, 188, 99, .4);
+    background: var(--gold-soft);
 }
-.package:hover { transform: translateY(-6px); border-color: rgba(230, 188, 99, .35); }
-.package.popular {
-    border-color: rgba(230, 188, 99, .55);
-    background:
-        radial-gradient(400px 200px at 50% 0, rgba(230, 188, 99, .14), transparent 70%),
-        linear-gradient(180deg, var(--surface-2), var(--surface));
-}
-.package .ribbon {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 4px 14px;
-    border-radius: 999px;
-    font-size: .74rem;
-    font-weight: 800;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: #1b1305;
-    background: linear-gradient(180deg, #f2d088, var(--gold));
-}
-.package .chip-big { width: 64px; height: 64px; margin-bottom: 18px; }
-.package h3 { font-size: 1.05rem; color: var(--muted); font-family: var(--font); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 8px; }
-.package .amount { font-family: var(--font-head); font-size: 2.1rem; font-weight: 600; line-height: 1.1; }
-.package .amount small { font-size: .9rem; color: var(--muted); font-family: var(--font); font-weight: 600; }
-.package .bonus { margin: 10px 0 16px; min-height: 26px; }
-.package p { color: var(--muted); font-size: .92rem; flex: 1; }
-.package .price { font-family: var(--font-head); font-size: 1.4rem; margin: 6px 0 18px; }
+.ticket-day { font-family: var(--font-head); font-size: 2.6rem; line-height: 1; }
+.ticket-month { font-size: .82rem; color: var(--muted); }
+.ticket-price { font-family: var(--font-head); font-size: 1.1rem; font-weight: 600; color: var(--gold); margin-top: 10px; }
+.ticket.refunded { filter: grayscale(1); opacity: .65; }
+.ticket-promo { transition: transform .25s, box-shadow .25s; }
+.ticket-promo:hover { color: var(--text); transform: translateY(-4px) rotate(-.5deg); box-shadow: var(--shadow); }
+.ticket-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.ticket-action { margin-top: 10px; text-align: right; }
+
+.check-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+.check-list li { display: flex; gap: 10px; align-items: center; }
+.check-list svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--green); }
 
 /* ----------------------------- Рейтинг ----------------------------- */
 
@@ -775,7 +792,7 @@ select.input option { background: var(--surface-2); }
 .profile-head h1 { font-size: 1.9rem; margin-bottom: 6px; }
 .profile-head .meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: .92rem; }
 .profile-head .balance { margin-left: auto; text-align: right; }
-.profile-head .balance span { color: var(--muted); font-size: .85rem; display: block; }
+.profile-head .balance > span { color: var(--muted); font-size: .85rem; display: block; }
 .profile-head .balance b { font-family: var(--font-head); font-size: 2rem; color: var(--gold); display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
 .profile-head .balance b svg { width: 30px; height: 30px; }
 
@@ -1002,7 +1019,7 @@ select.input option { background: var(--surface-2); }
 /* ----------------------------- Адаптивность ----------------------------- */
 
 @media (max-width: 1100px) {
-    .packages, .grid-4, .stats, .steps { grid-template-columns: repeat(2, 1fr); }
+    .grid-4, .stats, .steps { grid-template-columns: repeat(2, 1fr); }
     .footer-grid { grid-template-columns: 1fr 1fr; }
     .grid-side { grid-template-columns: 1fr; }
     .summary { position: static; }
@@ -1028,12 +1045,12 @@ select.input option { background: var(--surface-2); }
     .hero-grid, .auth-wrap { grid-template-columns: 1fr; }
     .hero-visual { height: 360px; }
     .auth-side { display: none; }
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .ticket-list { grid-template-columns: minmax(0, 1fr); }
     .counters { grid-template-columns: repeat(2, 1fr); }
     .counter:nth-child(2) { border-right: 0; }
     .counter:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
     .t-row { grid-template-columns: 70px 1fr; gap: 16px; }
-    .t-buyin { text-align: left; }
+    .t-price { text-align: left; }
     .t-seats { width: auto; }
     .kv, .fr-hero .kv { grid-template-columns: repeat(2, 1fr); }
     .cta { grid-template-columns: 1fr; padding: 40px 28px; }
@@ -1044,8 +1061,11 @@ select.input option { background: var(--surface-2); }
 }
 
 @media (max-width: 600px) {
-    .packages, .grid-4, .stats, .steps, .form-row, .footer-grid, .pay-methods { grid-template-columns: 1fr; }
+    .grid-4, .stats, .steps, .form-row, .footer-grid, .pay-methods { grid-template-columns: 1fr; }
     .balance-pill .lbl { display: none; }
+    .ticket { grid-template-columns: 1fr; }
+    .ticket::before, .ticket::after { display: none; }
+    .ticket-stub { border-left: 0; border-top: 2px dashed rgba(230, 188, 99, .4); }
     .profile-head .balance { margin-left: 0; text-align: left; }
     .profile-head .balance b { justify-content: flex-start; }
     .header-actions .btn-ghost { display: none; }

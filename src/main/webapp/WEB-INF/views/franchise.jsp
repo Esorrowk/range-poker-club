@@ -31,7 +31,7 @@
             <div class="card feature"><div class="icon"><svg><use href="${ic}#i-star"/></svg></div>
                 <h3>Узнаваемый бренд</h3><p>Фирменный стиль, брендбук, дизайн-проект зала и готовые рекламные материалы.</p></div>
             <div class="card feature"><div class="icon"><svg><use href="${ic}#i-dashboard"/></svg></div>
-                <h3>IT-платформа</h3><p>Этот сайт: онлайн-запись на турниры, продажа фишек, рейтинг, личные кабинеты и панель управления.</p></div>
+                <h3>IT-платформа</h3><p>Этот сайт: онлайн-продажа билетов на турниры, рейтинг, личные кабинеты и панель управления.</p></div>
             <div class="card feature"><div class="icon"><svg><use href="${ic}#i-graduation"/></svg></div>
                 <h3>Обучение команды</h3><p>Школа дилеров и турнирных директоров, стандарты сервиса, регламенты турниров.</p></div>
             <div class="card feature"><div class="icon"><svg><use href="${ic}#i-shield"/></svg></div>

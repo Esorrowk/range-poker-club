@@ -1,8 +1,7 @@
 package club.range.web;
 
-import club.range.dao.OrderDao;
 import club.range.dao.RegistrationDao;
-import club.range.dao.TransactionDao;
+import club.range.dao.TicketDao;
 import club.range.dao.UserDao;
 import club.range.model.Registration;
 import club.range.model.User;
@@ -21,15 +20,14 @@ import java.util.List;
 
 /**
  * Личный кабинет игрока (доступ проверяет AuthFilter):
- * /cabinet — статистика, /cabinet/wallet — фишки и заказы, /cabinet/settings — профиль.
+ * /cabinet — статистика, /cabinet/tickets — билеты, /cabinet/settings — профиль.
  */
 @WebServlet("/cabinet/*")
 public class CabinetServlet extends BaseServlet {
 
     private final StatsService stats = new StatsService();
     private final RegistrationDao registrations = new RegistrationDao();
-    private final OrderDao orders = new OrderDao();
-    private final TransactionDao transactions = new TransactionDao();
+    private final TicketDao tickets = new TicketDao();
     private final UserDao users = new UserDao();
     private final AuthService auth = new AuthService();
 
@@ -47,10 +45,9 @@ public class CabinetServlet extends BaseServlet {
                 req.setAttribute("upcoming", registrations.listUpcoming(me.getId()));
                 render(req, resp, "cabinet/stats", "Личный кабинет");
             }
-            case "/wallet" -> {
-                req.setAttribute("orders", orders.listByUser(me.getId()));
-                req.setAttribute("transactions", transactions.listByUser(me.getId(), 50));
-                render(req, resp, "cabinet/wallet", "Мои фишки");
+            case "/tickets" -> {
+                req.setAttribute("tickets", tickets.listByUser(me.getId()));
+                render(req, resp, "cabinet/tickets", "Мои билеты");
             }
             case "/settings" -> render(req, resp, "cabinet/settings", "Настройки профиля");
             default -> notFound(resp);

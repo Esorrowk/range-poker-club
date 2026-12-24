@@ -47,13 +47,27 @@ public class Launcher {
     /** Первый свободный порт начиная с заданного (если 8080 занят — 8081 и т.д.). */
     private static int freePort(int from) {
         for (int p = from; p < from + 20; p++) {
-            try (java.net.ServerSocket s = new java.net.ServerSocket(p)) {
-                s.setReuseAddress(true);
-                return p;
-            } catch (java.io.IOException busy) {
-                System.out.println("[RANGE] Порт " + p + " занят, пробую следующий...");
-            }
+            if (!isBusy(p)) return p;
+            System.out.println("[RANGE] Порт " + p + " занят, пробую следующий...");
         }
         throw new IllegalStateException("Нет свободного порта в диапазоне " + from + "–" + (from + 19));
+    }
+
+    /**
+     * Порт занят, если на нём уже кто-то отвечает по 127.0.0.1 или его нельзя открыть.
+     * Первая проверка нужна для программ, которые слушают только локальный адрес.
+     */
+    private static boolean isBusy(int port) {
+        try (java.net.Socket s = new java.net.Socket()) {
+            s.connect(new java.net.InetSocketAddress("127.0.0.1", port), 300);
+            return true;
+        } catch (java.io.IOException free) {
+            // никто не отвечает — проверяем, что порт можно открыть
+        }
+        try (java.net.ServerSocket s = new java.net.ServerSocket(port)) {
+            return false;
+        } catch (java.io.IOException busy) {
+            return true;
+        }
     }
 }

@@ -1,7 +1,6 @@
 package club.range.web;
 
 import club.range.dao.ClubDao;
-import club.range.dao.PackageDao;
 import club.range.dao.RegistrationDao;
 import club.range.dao.TournamentDao;
 import club.range.dao.UserDao;
@@ -17,7 +16,6 @@ import java.io.IOException;
 public class HomeServlet extends BaseServlet {
 
     private final TournamentDao tournaments = new TournamentDao();
-    private final PackageDao packages = new PackageDao();
     private final UserDao users = new UserDao();
     private final ClubDao clubs = new ClubDao();
     private final RegistrationDao registrations = new RegistrationDao();
@@ -25,7 +23,6 @@ public class HomeServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("upcoming", tournaments.listUpcoming(null, 3));
-        req.setAttribute("packages", packages.listActive());
         req.setAttribute("leaders", users.leaderboard(5));
         req.setAttribute("playersCount", users.countPlayers());
         req.setAttribute("finishedCount", tournaments.countByStatus("FINISHED"));

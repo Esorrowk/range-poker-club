@@ -1,0 +1,25 @@
+<%-- Билет на турнир. Ожидает ${tk}. --%>
+<div class="ticket ${tk.refunded ? 'refunded' : ''}">
+    <div class="ticket-main">
+        <div class="ticket-top">
+            <span class="ticket-brand">RANGE · билет на турнир</span>
+            <span class="badge ${tk.active ? 'badge-green' : (tk.refunded ? 'badge-red' : '')} badge-dot">${tk.statusLabel}</span>
+        </div>
+        <h3><a href="${ctx}/tournaments/view?id=${tk.tournamentId}"><c:out value="${tk.tournamentTitle}"/></a></h3>
+        <div class="t-meta">
+            <span><svg><use href="${ic}#i-clock"/></svg>${tk.startText}</span>
+            <c:if test="${not empty tk.clubAddress}"><span><svg><use href="${ic}#i-pin"/></svg><c:out value="${tk.clubCity}"/>, <c:out value="${tk.clubAddress}"/></span></c:if>
+        </div>
+        <div class="ticket-foot">
+            <span>Игрок<b><c:out value="${tk.userNickname}"/></b></span>
+            <span>Оплата<b>${tk.paymentLabel}</b></span>
+            <span>${tk.refunded ? 'Возврат' : 'Куплен'}<b>${tk.refunded ? tk.refundedText : tk.createdText}</b></span>
+        </div>
+    </div>
+    <div class="ticket-stub">
+        <span class="ticket-day">${tk.day}</span>
+        <span class="ticket-month">${tk.month} · ${tk.time}</span>
+        <b class="ticket-price">${tk.amountText}</b>
+        <span class="mono small">${tk.number}</span>
+    </div>
+</div>

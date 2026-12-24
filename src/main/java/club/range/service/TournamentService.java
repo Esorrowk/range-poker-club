@@ -1,8 +1,8 @@
 package club.range.service;
 
 import club.range.dao.RegistrationDao;
+import club.range.dao.TicketDao;
 import club.range.dao.TournamentDao;
-import club.range.dao.TransactionDao;
 import club.range.dao.UserDao;
 import club.range.db.Database;
 import club.range.model.Registration;
@@ -14,14 +14,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Турниры: регистрация игроков, отмена участия, подведение итогов и начисление рейтинга.
+ * Турниры: подведение итогов, начисление рейтинга и отмена. Продажа билетов — в {@link TicketService}.
  */
 public class TournamentService {
 
     private final TournamentDao tournaments = new TournamentDao();
     private final RegistrationDao registrations = new RegistrationDao();
     private final UserDao users = new UserDao();
-    private final TransactionDao transactions = new TransactionDao();
+    private final TicketDao tickets = new TicketDao();
 
     /**
      * Очки рейтинга RANGE за турнир.
@@ -42,38 +42,6 @@ public class TournamentService {
 
     public Tournament get(int id) {
         return tournaments.findById(id).orElseThrow(() -> new ServiceException("Турнир не найден"));
-    }
-
-    /** Регистрация на турнир со списанием взноса в фишках. */
-    public void register(int userId, int tournamentId) {
-        Database.inTransaction(() -> {
-            Tournament t = get(tournamentId);
-            if (!t.isOpen()) throw new ServiceException("Регистрация на этот турнир закрыта");
-            if (registrations.exists(tournamentId, userId)) throw new ServiceException("Вы уже зарегистрированы");
-            if (registrations.count(tournamentId) >= t.getMaxPlayers())
-                throw new ServiceException("Все места на турнир заняты");
-            if (t.getBuyIn() > 0 && !users.changeBalance(userId, -t.getBuyIn()))
-                throw new ServiceException("Недостаточно фишек. Пополните баланс в разделе «Фишки»");
-            registrations.create(tournamentId, userId);
-            if (t.getBuyIn() > 0)
-                transactions.add(userId, -t.getBuyIn(), "BUYIN", "Взнос: " + t.getTitle());
-            return null;
-        });
-    }
-
-    /** Отмена регистрации с возвратом фишек (до начала турнира). */
-    public void unregister(int userId, int tournamentId) {
-        Database.inTransaction(() -> {
-            Tournament t = get(tournamentId);
-            if (!t.isOpen()) throw new ServiceException("Турнир уже завершён — отмена невозможна");
-            if (!registrations.delete(tournamentId, userId))
-                throw new ServiceException("Вы не зарегистрированы на этот турнир");
-            if (t.getBuyIn() > 0) {
-                users.changeBalance(userId, t.getBuyIn());
-                transactions.add(userId, t.getBuyIn(), "REFUND", "Возврат взноса: " + t.getTitle());
-            }
-            return null;
-        });
     }
 
     /**
@@ -116,17 +84,12 @@ public class TournamentService {
         });
     }
 
-    /** Отмена турнира: всем участникам возвращаются взносы. */
+    /** Отмена турнира: всем участникам возвращается стоимость билетов. */
     public void cancel(int tournamentId) {
         Database.inTransaction(() -> {
             Tournament t = get(tournamentId);
             if (!t.isOpen()) throw new ServiceException("Можно отменить только открытый турнир");
-            for (Registration r : registrations.listByTournament(tournamentId)) {
-                if (t.getBuyIn() > 0) {
-                    users.changeBalance(r.getUserId(), t.getBuyIn());
-                    transactions.add(r.getUserId(), t.getBuyIn(), "REFUND", "Турнир отменён: " + t.getTitle());
-                }
-            }
+            tickets.refundAll(tournamentId);
             tournaments.setStatus(tournamentId, "CANCELLED");
             return null;
         });

@@ -6,7 +6,7 @@
             <div>
                 <a class="muted small" href="${ctx}/admin/tournaments">← Все турниры</a>
                 <h1 class="mt-1"><c:out value="${t.title}"/></h1>
-                <span class="muted">${t.startText} · ${t.formatLabel} · <span class="badge ${t.open ? 'badge-green' : ''} badge-dot">${t.statusLabel}</span></span>
+                <span class="muted">${t.startText} · ${t.formatLabel} · билет: ${t.priceText} · выручка: ${revenue} · <span class="badge ${t.open ? 'badge-green' : ''} badge-dot">${t.statusLabel}</span></span>
             </div>
             <a class="btn btn-ghost" href="${ctx}/tournaments/view?id=${t.id}" target="_blank">Страница турнира ↗</a>
         </div>
@@ -79,11 +79,11 @@
                         <button class="btn btn-primary btn-block">Сохранить</button>
                     </form>
                     <form class="card" method="post" action="${ctx}/admin/tournament/cancel"
-                          data-confirm="Отменить турнир? Всем участникам вернутся взносы.">
+                          data-confirm="Отменить турнир? Стоимость билетов вернётся всем участникам.">
                         <input type="hidden" name="_csrf" value="${csrf}">
                         <input type="hidden" name="id" value="${t.id}">
                         <h3>Отмена турнира</h3>
-                        <p class="muted small">Взносы (${t.buyInText} фишек) будут возвращены всем ${t.registeredCount} участникам.</p>
+                        <p class="muted small">Продано билетов: ${t.registeredCount} на сумму ${revenue}. Стоимость вернётся всем участникам.</p>
                         <button class="btn btn-danger btn-block">Отменить турнир</button>
                     </form>
                 </c:if>

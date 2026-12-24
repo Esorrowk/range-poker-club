@@ -9,7 +9,7 @@ public class Tournament {
     private String title;
     private String format;
     private String startAt;
-    private int buyIn;
+    private int priceRub;
     private int startingStack;
     private int maxPlayers;
     private Integer clubId;
@@ -41,12 +41,16 @@ public class Tournament {
         return switch (status) {
             case "FINISHED" -> "Завершён";
             case "CANCELLED" -> "Отменён";
-            default -> isFull() ? "Мест нет" : "Регистрация";
+            default -> isStarted() ? "Начался" : isFull() ? "Мест нет" : "Билеты в продаже";
         };
     }
 
     public boolean isOpen() { return "OPEN".equals(status); }
     public boolean isFinished() { return "FINISHED".equals(status); }
+    public boolean isStarted() { return Dates.isPast(startAt); }
+    /** Билет можно купить: турнир открыт, не начался, есть места. */
+    public boolean isOnSale() { return isOpen() && !isStarted() && !isFull(); }
+    public boolean isFree() { return priceRub == 0; }
     public boolean isFull() { return registeredCount >= maxPlayers; }
     public int getSpotsLeft() { return Math.max(0, maxPlayers - registeredCount); }
     public int getFillPercent() { return maxPlayers == 0 ? 0 : Math.min(100, registeredCount * 100 / maxPlayers); }
@@ -58,7 +62,7 @@ public class Tournament {
     public String getStartText() { return Dates.full(startAt); }
     public String getStartDate() { return Dates.date(startAt); }
     public String getStartInput() { return Dates.inputValue(startAt); }
-    public String getBuyInText() { return Fmt.num(buyIn); }
+    public String getPriceText() { return Fmt.price(priceRub); }
     public String getStackText() { return Fmt.num(startingStack); }
 
     public int getId() { return id; }
@@ -69,8 +73,8 @@ public class Tournament {
     public void setFormat(String format) { this.format = format; }
     public String getStartAt() { return startAt; }
     public void setStartAt(String startAt) { this.startAt = startAt; }
-    public int getBuyIn() { return buyIn; }
-    public void setBuyIn(int buyIn) { this.buyIn = buyIn; }
+    public int getPriceRub() { return priceRub; }
+    public void setPriceRub(int priceRub) { this.priceRub = priceRub; }
     public int getStartingStack() { return startingStack; }
     public void setStartingStack(int startingStack) { this.startingStack = startingStack; }
     public int getMaxPlayers() { return maxPlayers; }

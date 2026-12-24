@@ -19,7 +19,7 @@ import java.util.Set;
 public class InfoServlet extends BaseServlet {
 
     private static final Set<String> PACKAGES = Set.of("Start", "Standard", "Premium");
-    private static final Set<String> TOPICS = Set.of("Турниры", "Фишки и оплата", "Корпоратив", "Сотрудничество", "Другое");
+    private static final Set<String> TOPICS = Set.of("Турниры", "Билеты и оплата", "Корпоратив", "Сотрудничество", "Другое");
 
     private final ClubDao clubs = new ClubDao();
     private final FranchiseDao franchise = new FranchiseDao();

@@ -1,7 +1,6 @@
 package club.range.service;
 
 import club.range.dao.RegistrationDao;
-import club.range.dao.TransactionDao;
 import club.range.dao.UserDao;
 import club.range.model.PlayerStats;
 import club.range.model.Registration;
@@ -17,7 +16,6 @@ public class StatsService {
 
     private final RegistrationDao registrations = new RegistrationDao();
     private final UserDao users = new UserDao();
-    private final TransactionDao transactions = new TransactionDao();
 
     public PlayerStats forUser(User user) {
         List<Registration> results = registrations.listResults(user.getId());
@@ -43,7 +41,6 @@ public class StatsService {
         }
         s.setAvgPlace(results.isEmpty() ? 0 : (double) placeSum / results.size());
         s.setBestPlace(best);
-        s.setChipsSpent(transactions.spentOnBuyIns(user.getId()));
         s.setRatingPosition(user.isAdmin() ? 0 : users.ratingPosition(user.getId()));
         s.setTotalPlayers(users.countPlayers());
         s.setUpcoming(registrations.listUpcoming(user.getId()).size());

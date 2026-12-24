@@ -1,6 +1,5 @@
 package club.range.service;
 
-import club.range.dao.TransactionDao;
 import club.range.dao.UserDao;
 import club.range.db.Database;
 import club.range.model.User;
@@ -11,11 +10,7 @@ import java.util.Optional;
 /** Регистрация, вход и смена пароля. */
 public class AuthService {
 
-    /** Приветственный бонус новому игроку — хватает на первый турнир. */
-    public static final int WELCOME_BONUS = 500;
-
     private final UserDao users = new UserDao();
-    private final TransactionDao transactions = new TransactionDao();
 
     public User register(String email, String nickname, String fullName, String phone,
                          String city, String password) {
@@ -29,10 +24,7 @@ public class AuthService {
             u.setPhone(phone == null ? null : phone.trim());
             u.setCity(city == null || city.isBlank() ? null : city.trim());
             u.setPasswordHash(PasswordHasher.hash(password));
-            u.setChipBalance(WELCOME_BONUS);
-            int id = users.create(u);
-            transactions.add(id, WELCOME_BONUS, "BONUS", "Приветственный бонус RANGE");
-            u.setId(id);
+            u.setId(users.create(u));
             return u;
         });
     }

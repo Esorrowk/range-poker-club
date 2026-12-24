@@ -9,7 +9,7 @@
             <c:if test="${not empty t.clubAddress}"><span><svg><use href="${ic}#i-pin"/></svg><c:out value="${t.clubCity}"/>, <c:out value="${t.clubAddress}"/></span></c:if>
         </div>
     </div>
-    <div class="t-buyin"><b>${t.buyInText}</b><span>фишек взнос</span></div>
+    <div class="t-price"><b>${t.priceText}</b><span>${t.free ? 'вход' : 'билет'}</span></div>
     <div class="t-seats">
         <c:choose>
             <c:when test="${t.full}"><span class="badge badge-red">Мест нет</span></c:when>

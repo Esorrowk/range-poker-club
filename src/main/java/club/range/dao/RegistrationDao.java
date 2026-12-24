@@ -24,7 +24,6 @@ public class RegistrationDao {
         r.setTournamentTitle(rs.getString("title"));
         r.setTournamentFormat(rs.getString("format"));
         r.setTournamentStart(rs.getString("start_at"));
-        r.setBuyIn(rs.getInt("buy_in"));
         r.setFieldSize(rs.getInt("field_size"));
         return r;
     }
@@ -75,7 +74,7 @@ public class RegistrationDao {
     }
 
     private static final String HISTORY = """
-            SELECT r.*, t.title, t.format, t.start_at, t.buy_in,
+            SELECT r.*, t.title, t.format, t.start_at,
                    (SELECT COUNT(*) FROM registrations x WHERE x.tournament_id = t.id) AS field_size
             FROM registrations r JOIN tournaments t ON t.id = r.tournament_id
             """;
@@ -86,7 +85,7 @@ public class RegistrationDao {
                 RegistrationDao::mapHistory, userId);
     }
 
-    /** Предстоящие турниры, на которые записан игрок. */
+    /** Предстоящие турниры, на которые у игрока есть билет. */
     public List<Registration> listUpcoming(int userId) {
         return Jdbc.query(HISTORY + " WHERE r.user_id = ? AND t.status = 'OPEN' ORDER BY t.start_at",
                 RegistrationDao::mapHistory, userId);

@@ -10,14 +10,14 @@
         </div>
     </div>
     <div class="balance">
-        <span>Баланс клубных фишек</span>
-        <b><svg><use href="${ic}#chip"/></svg><span data-balance>${me.balanceText}</span></b>
-        <a class="btn btn-primary btn-sm mt-1" href="${ctx}/chips">Пополнить</a>
+        <span>Действующие билеты</span>
+        <b><svg><use href="${ic}#i-ticket"/></svg><span data-tickets>${ticketCount}</span></b>
+        <a class="btn btn-primary btn-sm mt-1" href="${ctx}/tournaments">Купить билет</a>
     </div>
 </div>
 <nav class="tabs">
     <a href="${ctx}/cabinet" class="${tab == '/' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-chart"/></svg>Статистика</a>
-    <a href="${ctx}/cabinet/wallet" class="${tab == '/wallet' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-wallet"/></svg>Фишки и заказы</a>
+    <a href="${ctx}/cabinet/tickets" class="${tab == '/tickets' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-ticket"/></svg>Мои билеты</a>
     <a href="${ctx}/cabinet/settings" class="${tab == '/settings' ? 'active' : ''}"><svg width="18" height="18"><use href="${ic}#i-settings"/></svg>Настройки</a>
     <a href="${ctx}/player?id=${me.id}" ${me.admin ? 'hidden' : ''}><svg width="18" height="18"><use href="${ic}#i-user"/></svg>Публичный профиль</a>
 </nav>

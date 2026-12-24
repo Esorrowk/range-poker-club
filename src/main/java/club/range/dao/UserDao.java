@@ -21,7 +21,6 @@ public class UserDao {
         u.setCity(rs.getString("city"));
         u.setPasswordHash(rs.getString("password_hash"));
         u.setRole(rs.getString("role"));
-        u.setChipBalance(rs.getInt("chip_balance"));
         u.setRating(rs.getInt("rating"));
         u.setCreatedAt(rs.getString("created_at"));
         return u;
@@ -46,10 +45,10 @@ public class UserDao {
 
     public int create(User u) {
         return Jdbc.insert("""
-                INSERT INTO users (email, nickname, full_name, phone, city, password_hash, role, chip_balance, rating)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                INSERT INTO users (email, nickname, full_name, phone, city, password_hash, role, rating)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 u.getEmail(), u.getNickname(), u.getFullName(), u.getPhone(), u.getCity(),
-                u.getPasswordHash(), u.getRole(), u.getChipBalance(), u.getRating());
+                u.getPasswordHash(), u.getRole(), u.getRating());
     }
 
     public void updateProfile(User u) {
@@ -61,15 +60,6 @@ public class UserDao {
         Jdbc.update("UPDATE users SET password_hash = ? WHERE id = ?", hash, userId);
     }
 
-    /**
-     * Изменяет баланс фишек. Списание не выполнится, если фишек недостаточно.
-     * @return true, если баланс изменён
-     */
-    public boolean changeBalance(int userId, int delta) {
-        return Jdbc.update("UPDATE users SET chip_balance = chip_balance + ? WHERE id = ? AND chip_balance + ? >= 0",
-                delta, userId, delta) == 1;
-    }
-
     public void addRating(int userId, int points) {
         Jdbc.update("UPDATE users SET rating = rating + ? WHERE id = ?", points, userId);
     }
@@ -78,12 +68,20 @@ public class UserDao {
         Jdbc.update("UPDATE users SET role = ? WHERE id = ?", role, userId);
     }
 
+    /** Поиск игроков для админ-панели: вместе с количеством билетов и суммой оплат. */
     public List<User> search(String q) {
         String like = "%" + (q == null ? "" : q.trim().toLowerCase()) + "%";
         return Jdbc.query("""
-                SELECT * FROM users
-                WHERE lower(nickname) LIKE ? OR lower(email) LIKE ? OR lower(full_name) LIKE ?
-                ORDER BY created_at DESC""", UserDao::map, like, like, like);
+                SELECT u.*, COUNT(k.id) AS ticket_count, COALESCE(SUM(k.amount_rub), 0) AS spent_rub
+                FROM users u LEFT JOIN tickets k ON k.user_id = u.id AND k.status = 'PAID'
+                WHERE lower(u.nickname) LIKE ? OR lower(u.email) LIKE ? OR lower(u.full_name) LIKE ?
+                GROUP BY u.id
+                ORDER BY u.created_at DESC""", rs -> {
+            User u = map(rs);
+            u.setTicketCount(rs.getInt("ticket_count"));
+            u.setSpentRub(rs.getInt("spent_rub"));
+            return u;
+        }, like, like, like);
     }
 
     /** Таблица рейтинга игроков (администраторы не участвуют). */

@@ -23,7 +23,7 @@
             <div class="hero-badges">
                 <span><svg><use href="${ic}#i-check-circle"/></svg>Не на деньги</span>
                 <span><svg><use href="${ic}#i-check-circle"/></svg>Рейтинг RANGE</span>
-                <span><svg><use href="${ic}#i-check-circle"/></svg>500 фишек в подарок</span>
+                <span><svg><use href="${ic}#i-check-circle"/></svg>Турнир для новичков бесплатно</span>
             </div>
         </div>
 
@@ -100,17 +100,38 @@
 </section>
 
 <section class="section" style="padding-top:20px">
-    <div class="container">
-        <div class="section-head center center">
-            <div class="eyebrow">Клубные фишки</div>
-            <h2>Пополните баланс онлайн</h2>
-            <p class="lead">Фишки используются для турнирных взносов. Чем больше пакет — тем больше бонус.</p>
+    <div class="container grid grid-2" style="align-items:center; gap:50px">
+        <div>
+            <div class="eyebrow">Билет на турнир</div>
+            <h2>Один билет — весь вечер игры</h2>
+            <p class="lead muted">Оплатите вход онлайн и приходите к началу. Дополнительных фишек и докупок нет: у всех равные условия.</p>
+            <ul class="check-list">
+                <li><svg><use href="${ic}#i-check-circle"/></svg>Место за столом и профессиональный дилер</li>
+                <li><svg><use href="${ic}#i-check-circle"/></svg>Одинаковый стартовый стек у каждого игрока</li>
+                <li><svg><use href="${ic}#i-check-circle"/></svg>Очки в рейтинг RANGE и статистика в кабинете</li>
+                <li><svg><use href="${ic}#i-check-circle"/></svg>Возврат билета до начала турнира</li>
+            </ul>
         </div>
-        <div class="packages">
-            <c:forEach var="p" items="${packages}">
-                <%@ include file="/WEB-INF/views/partials/package-card.jspf" %>
-            </c:forEach>
-        </div>
+        <c:if test="${not empty upcoming}">
+            <c:set var="t" value="${upcoming[0]}"/>
+            <a class="ticket ticket-promo" href="${ctx}/tickets/checkout?tournament=${t.id}">
+                <div class="ticket-main">
+                    <div class="ticket-top"><span class="ticket-brand">RANGE · ближайший турнир</span></div>
+                    <h3><c:out value="${t.title}"/></h3>
+                    <div class="t-meta">
+                        <span><svg><use href="${ic}#i-clock"/></svg>${t.startText}</span>
+                        <span><svg><use href="${ic}#i-layers"/></svg>${t.formatLabel}</span>
+                    </div>
+                    <span class="btn btn-primary btn-sm mt-3"><svg width="16" height="16"><use href="${ic}#i-ticket"/></svg>Купить билет</span>
+                </div>
+                <div class="ticket-stub">
+                    <span class="ticket-day">${t.day}</span>
+                    <span class="ticket-month">${t.month} · ${t.time}</span>
+                    <b class="ticket-price">${t.priceText}</b>
+                    <span class="small">мест: ${t.spotsLeft}</span>
+                </div>
+            </a>
+        </c:if>
     </div>
 </section>
 
@@ -143,9 +164,9 @@
             <h2>Четыре шага до первого турнира</h2>
         </div>
         <div class="steps">
-            <div class="step"><h4>Регистрация</h4><p>Создайте аккаунт за минуту и получите 500 приветственных фишек.</p></div>
-            <div class="step"><h4>Фишки</h4><p>Пополните баланс удобным пакетом — картой или через СБП.</p></div>
-            <div class="step"><h4>Турнир</h4><p>Выберите турнир в расписании и зарегистрируйтесь в один клик.</p></div>
+            <div class="step"><h4>Регистрация</h4><p>Создайте аккаунт за минуту: нужны имя, никнейм и e-mail.</p></div>
+            <div class="step"><h4>Турнир</h4><p>Выберите турнир в расписании: формат, дату и клуб.</p></div>
+            <div class="step"><h4>Билет</h4><p>Оплатите вход картой или через СБП — место закрепится за вами.</p></div>
             <div class="step"><h4>Рейтинг</h4><p>Играйте, набирайте очки и следите за прогрессом в личном кабинете.</p></div>
         </div>
     </div>
@@ -174,17 +195,17 @@
             <details open>
                 <summary>Это законно? Вы же покерный клуб</summary>
                 <p>Да. RANGE проводит турниры по спортивному покеру — интеллектуальной игре без денежных ставок и выигрышей.
-                    Клубные фишки не имеют денежной стоимости и не обмениваются обратно на деньги, а призы — это рейтинговые очки, кубки и сертификаты партнёров.</p>
+                    Игровые фишки не покупаются и не обмениваются на деньги, а призы — это рейтинговые очки, кубки и сертификаты партнёров.</p>
             </details>
             <details>
-                <summary>За что я плачу, когда покупаю фишки?</summary>
-                <p>Вы оплачиваете услуги клуба по организации турниров: работу дилеров, аренду зала, инвентарь и обслуживание.
-                    Фишки — это внутренняя единица для турнирных взносов.</p>
+                <summary>За что я плачу, когда покупаю билет?</summary>
+                <p>Вы оплачиваете участие в мероприятии: работу дилеров, аренду зала, инвентарь и обслуживание.
+                    Стартовые фишки выдают за столом, у всех участников их поровну.</p>
             </details>
             <details>
                 <summary>Я никогда не играл. Можно прийти?</summary>
                 <p>Конечно. Приходите на «Новичковый турнир» — дилер объяснит правила, а в клубе есть памятка по комбинациям.
-                    Приветственных 500 фишек хватит на первую игру.</p>
+                    Вход на этот турнир бесплатный.</p>
             </details>
             <details>
                 <summary>Как начисляется рейтинг?</summary>
@@ -192,8 +213,8 @@
                     а каждый нокаут приносит +5 очков (в формате Knockout — +15).</p>
             </details>
             <details>
-                <summary>Можно ли отменить регистрацию на турнир?</summary>
-                <p>Да, до начала турнира — в карточке турнира. Взнос сразу вернётся на баланс фишек.</p>
+                <summary>Можно ли вернуть билет?</summary>
+                <p>Да, до начала турнира — в личном кабинете или в карточке турнира. Если турнир отменит клуб, стоимость билета вернётся автоматически.</p>
             </details>
         </div>
     </div>

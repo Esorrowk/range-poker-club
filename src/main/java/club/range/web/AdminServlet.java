@@ -3,13 +3,12 @@ package club.range.web;
 import club.range.dao.ClubDao;
 import club.range.dao.FeedbackDao;
 import club.range.dao.FranchiseDao;
-import club.range.dao.OrderDao;
 import club.range.dao.RegistrationDao;
+import club.range.dao.TicketDao;
 import club.range.dao.TournamentDao;
 import club.range.dao.UserDao;
 import club.range.model.Registration;
 import club.range.model.Tournament;
-import club.range.service.ChipService;
 import club.range.service.ServiceException;
 import club.range.service.TournamentService;
 import club.range.util.Dates;
@@ -35,14 +34,13 @@ public class AdminServlet extends BaseServlet {
     private static final Set<String> FORMATS = Set.of("FREEZEOUT", "KNOCKOUT", "DEEPSTACK", "TURBO");
 
     private final UserDao users = new UserDao();
-    private final OrderDao orders = new OrderDao();
+    private final TicketDao tickets = new TicketDao();
     private final TournamentDao tournaments = new TournamentDao();
     private final RegistrationDao registrations = new RegistrationDao();
     private final ClubDao clubs = new ClubDao();
     private final FranchiseDao franchise = new FranchiseDao();
     private final FeedbackDao feedback = new FeedbackDao();
     private final TournamentService tournamentService = new TournamentService();
-    private final ChipService chipService = new ChipService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -53,11 +51,11 @@ public class AdminServlet extends BaseServlet {
         switch (path) {
             case "/" -> {
                 req.setAttribute("playersCount", users.countPlayers());
-                req.setAttribute("revenue", club.range.util.Fmt.rub(orders.revenue()));
-                req.setAttribute("ordersCount", orders.countPaid());
+                req.setAttribute("revenue", club.range.util.Fmt.rub(tickets.revenue()));
+                req.setAttribute("ticketsCount", tickets.countPaid());
                 req.setAttribute("openCount", tournaments.countByStatus("OPEN"));
                 req.setAttribute("finishedCount", tournaments.countByStatus("FINISHED"));
-                req.setAttribute("orders", orders.listRecent(10));
+                req.setAttribute("tickets", tickets.listRecent(10));
                 req.setAttribute("upcoming", tournaments.listUpcoming(null, 5));
                 render(req, resp, "admin/dashboard", "Панель администратора");
             }
@@ -91,6 +89,7 @@ public class AdminServlet extends BaseServlet {
         req.setAttribute("t", t);
         req.setAttribute("players", registrations.listByTournament(t.getId()));
         req.setAttribute("clubs", clubs.listAll());
+        req.setAttribute("revenue", club.range.util.Fmt.rub(tickets.revenueByTournament(t.getId())));
         render(req, resp, "admin/tournament", t.getTitle());
     }
 
@@ -104,14 +103,14 @@ public class AdminServlet extends BaseServlet {
                     Tournament t = readTournament(req, new Tournament());
                     if (t == null) { redirect(req, resp, "/admin/tournaments"); return; }
                     int newId = tournaments.create(t);
-                    flash(req, "success", "Турнир «" + t.getTitle() + "» создан и открыт для регистрации");
+                    flash(req, "success", "Турнир «" + t.getTitle() + "» создан, билеты в продаже");
                     redirect(req, resp, "/admin/tournament?id=" + newId);
                 }
                 case "/tournament/update" -> {
                     Tournament t = tournamentService.get(id);
                     if (t.isOpen() && readTournament(req, t) != null) {
                         if (t.getMaxPlayers() < t.getRegisteredCount())
-                            throw new ServiceException("Мест не может быть меньше, чем уже зарегистрировано игроков");
+                            throw new ServiceException("Мест не может быть меньше, чем уже продано билетов");
                         tournaments.update(t);
                         flash(req, "success", "Изменения сохранены");
                     }
@@ -130,13 +129,8 @@ public class AdminServlet extends BaseServlet {
                 }
                 case "/tournament/cancel" -> {
                     tournamentService.cancel(id);
-                    flash(req, "info", "Турнир отменён, взносы возвращены участникам");
+                    flash(req, "info", "Турнир отменён, стоимость билетов возвращена участникам");
                     redirect(req, resp, "/admin/tournament?id=" + id);
-                }
-                case "/users/chips" -> {
-                    chipService.adjust(id, intParam(req, "delta", 0), param(req, "comment"));
-                    flash(req, "success", "Баланс игрока изменён");
-                    redirect(req, resp, "/admin/users?q=" + java.net.URLEncoder.encode(param(req, "q"), "UTF-8"));
                 }
                 case "/users/role" -> {
                     if (id == me(req).getId()) throw new ServiceException("Нельзя изменить собственную роль");
@@ -168,14 +162,14 @@ public class AdminServlet extends BaseServlet {
         String title = param(req, "title");
         String format = param(req, "format");
         String start = param(req, "startAt");
-        int buyIn = intParam(req, "buyIn", -1);
+        int price = intParam(req, "priceRub", -1);
         int stack = intParam(req, "startingStack", 0);
         int max = intParam(req, "maxPlayers", 0);
         int clubId = intParam(req, "clubId", 0);
         Validator v = new Validator()
                 .required("title", title, "Укажите название турнира").maxLength("title", title, 80)
                 .check(FORMATS.contains(format), "format", "Выберите формат")
-                .check(buyIn >= 0 && buyIn <= 100_000, "buyIn", "Взнос: от 0 до 100 000 фишек")
+                .check(price >= 0 && price <= 100_000, "priceRub", "Цена билета: от 0 до 100 000 ₽")
                 .check(stack >= 1000, "startingStack", "Стартовый стек: от 1 000")
                 .check(max >= 2 && max <= 500, "maxPlayers", "Количество мест: от 2 до 500");
         String startDb = null;
@@ -191,7 +185,7 @@ public class AdminServlet extends BaseServlet {
         t.setTitle(title);
         t.setFormat(format);
         t.setStartAt(startDb);
-        t.setBuyIn(buyIn);
+        t.setPriceRub(price);
         t.setStartingStack(stack);
         t.setMaxPlayers(max);
         t.setClubId(clubId > 0 ? clubId : null);

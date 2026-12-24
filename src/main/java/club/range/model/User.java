@@ -13,9 +13,11 @@ public class User {
     private String city;
     private String passwordHash;
     private String role = "PLAYER";
-    private int chipBalance;
     private int rating = 1000;
     private String createdAt;
+    // сводка по билетам (для списка игроков в админ-панели)
+    private int ticketCount;
+    private int spentRub;
 
     public boolean isAdmin() { return "ADMIN".equals(role); }
 
@@ -29,7 +31,7 @@ public class User {
         return r.toUpperCase();
     }
 
-    public String getBalanceText() { return Fmt.num(chipBalance); }
+    public String getSpentText() { return Fmt.rub(spentRub); }
     public String getCreatedDate() { return Dates.date(createdAt); }
     public String getRoleLabel() { return isAdmin() ? "Администратор" : "Игрок"; }
 
@@ -49,8 +51,10 @@ public class User {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
-    public int getChipBalance() { return chipBalance; }
-    public void setChipBalance(int chipBalance) { this.chipBalance = chipBalance; }
+    public int getTicketCount() { return ticketCount; }
+    public void setTicketCount(int ticketCount) { this.ticketCount = ticketCount; }
+    public int getSpentRub() { return spentRub; }
+    public void setSpentRub(int spentRub) { this.spentRub = spentRub; }
     public int getRating() { return rating; }
     public void setRating(int rating) { this.rating = rating; }
     public String getCreatedAt() { return createdAt; }

@@ -1,5 +1,6 @@
 package club.range.web;
 
+import club.range.dao.TicketDao;
 import club.range.dao.TournamentDao;
 import club.range.dao.UserDao;
 import club.range.model.PlayerStats;
@@ -20,13 +21,14 @@ import java.util.List;
  *   <li>GET /api/leaderboard — топ-20 рейтинга;</li>
  *   <li>GET /api/me — профиль и статистика текущего игрока (нужен вход).</li>
  * </ul>
- * Используется скриптом app.js для обновления баланса и мест без перезагрузки страницы.
+ * Используется скриптом app.js для обновления счётчика билетов без перезагрузки страницы.
  */
 @WebServlet("/api/*")
 public class ApiServlet extends BaseServlet {
 
     private final TournamentDao tournaments = new TournamentDao();
     private final UserDao users = new UserDao();
+    private final TicketDao tickets = new TicketDao();
     private final StatsService stats = new StatsService();
 
     @Override
@@ -47,7 +49,7 @@ public class ApiServlet extends BaseServlet {
                             .append("\"title\":").append(str(t.getTitle())).append(',')
                             .append("\"format\":").append(str(t.getFormat())).append(',')
                             .append("\"startAt\":").append(str(t.getStartAt())).append(',')
-                            .append("\"buyIn\":").append(t.getBuyIn()).append(',')
+                            .append("\"priceRub\":").append(t.getPriceRub()).append(',')
                             .append("\"registered\":").append(t.getRegisteredCount()).append(',')
                             .append("\"maxPlayers\":").append(t.getMaxPlayers()).append(',')
                             .append("\"spotsLeft\":").append(t.getSpotsLeft())
@@ -80,7 +82,7 @@ public class ApiServlet extends BaseServlet {
                 json.append('{')
                         .append("\"id\":").append(me.getId())
                         .append(",\"nickname\":").append(str(me.getNickname()))
-                        .append(",\"chipBalance\":").append(me.getChipBalance())
+                        .append(",\"activeTickets\":").append(tickets.countActive(me.getId()))
                         .append(",\"rating\":").append(me.getRating())
                         .append(",\"ratingPosition\":").append(s.getRatingPosition())
                         .append(",\"tournaments\":").append(s.getTournaments())

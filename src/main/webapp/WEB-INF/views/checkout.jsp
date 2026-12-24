@@ -3,20 +3,29 @@
 
 <section class="section-sm">
     <div class="container">
-        <a class="muted small" href="${ctx}/chips">← Все пакеты</a>
-        <h1 class="mt-2" style="font-size:2.2rem">Оформление заказа</h1>
+        <a class="muted small" href="${ctx}/tournaments/view?id=${t.id}">← К турниру</a>
+        <h1 class="mt-2" style="font-size:2.2rem">Покупка билета</h1>
 
         <div class="grid grid-side mt-3">
-            <form class="card form" method="post" action="${ctx}/chips/checkout" id="payForm" novalidate>
+            <form class="card form" method="post" action="${ctx}/tickets/checkout" id="payForm" novalidate>
                 <input type="hidden" name="_csrf" value="${csrf}">
-                <input type="hidden" name="package" value="${pkg.id}">
+                <input type="hidden" name="tournament" value="${t.id}">
+                <input type="hidden" name="price" value="${t.priceRub}">
 
+                <c:if test="${not t.free}">
                 <div class="notice"><svg><use href="${ic}#i-info"/></svg>
                     <span><b>Учебный демо-режим.</b> Реальное списание денег не производится. Для проверки используйте тестовую карту
                         <b>4242 4242 4242 4242</b>, любой будущий срок и любой CVC.</span></div>
+                </c:if>
 
                 <c:if test="${not empty errors.form}"><div class="flash error" style="animation:none"><c:out value="${errors.form}"/></div></c:if>
 
+                <c:choose>
+                <c:when test="${t.free}">
+                    <div class="notice gold"><svg><use href="${ic}#i-gift"/></svg>
+                        <span><b>Вход на этот турнир бесплатный.</b> Оплата не нужна: подтвердите согласие с правилами, и место закрепится за вами.</span></div>
+                </c:when>
+                <c:otherwise>
                 <div class="field">
                     <label>Способ оплаты</label>
                     <div class="pay-methods">
@@ -77,27 +86,30 @@
                     </div>
                 </div>
 
+                </c:otherwise>
+                </c:choose>
+
                 <label class="check ${not empty errors.agree ? 'red' : ''}">
                     <input type="checkbox" name="agree">
-                    <span>Я понимаю, что фишки являются внутренней единицей клуба, не имеют денежной стоимости и не обмениваются на деньги.
+                    <span>Я понимаю, что оплачиваю участие в спортивном мероприятии без денежных призов. Мне есть 18 лет.
                         Согласен с <a href="${ctx}/rules" target="_blank">правилами клуба</a>.</span>
                 </label>
                 <c:if test="${not empty errors.agree}"><span class="error red small" style="margin-top:-10px">${errors.agree}</span></c:if>
 
                 <button class="btn btn-primary btn-lg btn-block" type="submit">
-                    <svg width="18" height="18"><use href="${ic}#i-lock"/></svg>Оплатить ${pkg.priceText}</button>
+                    <svg width="18" height="18"><use href="${ic}#${t.free ? 'i-ticket' : 'i-lock'}"/></svg>${t.free ? 'Получить билет' : 'Оплатить '}${t.free ? '' : t.priceText}</button>
             </form>
 
             <aside class="card summary">
-                <svg width="64" height="64" style="margin-bottom:16px"><use href="${ic}#${pkg.popular ? 'chip' : 'chip-red'}"/></svg>
-                <span class="muted small">Пакет</span>
-                <h2 style="font-size:1.6rem">«<c:out value="${pkg.name}"/>»</h2>
-                <p class="muted small"><c:out value="${pkg.description}"/></p>
-                <div class="summary-line"><span>Фишки</span><b>${pkg.chipsText}</b></div>
-                <div class="summary-line"><span>Бонус</span><b class="green">+${pkg.bonusText}</b></div>
-                <div class="summary-line"><span>Будет зачислено</span><b class="gold">${pkg.totalChipsText}</b></div>
-                <div class="summary-line"><span>Баланс после оплаты</span><b>${balanceAfter}</b></div>
-                <div class="summary-total"><span class="muted">К оплате</span><b>${pkg.priceText}</b></div>
+                <span class="badge badge-gold">${t.formatLabel}</span>
+                <h2 class="mt-2" style="font-size:1.5rem"><c:out value="${t.title}"/></h2>
+                <p class="muted small">Билет на одного игрока</p>
+                <div class="summary-line"><span>Начало</span><b>${t.startText}</b></div>
+                <c:if test="${not empty t.clubAddress}"><div class="summary-line"><span>Клуб</span><b style="text-align:right"><c:out value="${t.clubCity}"/>,<br><c:out value="${t.clubAddress}"/></b></div></c:if>
+                <div class="summary-line"><span>Стартовый стек</span><b>${t.stackText}</b></div>
+                <div class="summary-line"><span>Осталось мест</span><b class="green">${t.spotsLeft} из ${t.maxPlayers}</b></div>
+                <div class="summary-total"><span class="muted">К оплате</span><b>${t.priceText}</b></div>
+                <p class="muted tiny mt-2 mb-0">Билет можно вернуть до начала турнира.</p>
             </aside>
         </div>
     </div>

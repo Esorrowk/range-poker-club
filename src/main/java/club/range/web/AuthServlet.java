@@ -87,8 +87,8 @@ public class AuthServlet extends BaseServlet {
             try {
                 User u = auth.register(email, nickname, fullName, phone, city, password);
                 startSession(req, u);
-                flash(req, "success", "Добро пожаловать в RANGE! На ваш баланс начислено "
-                        + AuthService.WELCOME_BONUS + " приветственных фишек.");
+                flash(req, "success", "Добро пожаловать в RANGE! Выберите турнир и купите билет. "
+                        + "Новичковый турнир — бесплатно.");
                 redirect(req, resp, "/cabinet");
                 return;
             } catch (ServiceException e) {

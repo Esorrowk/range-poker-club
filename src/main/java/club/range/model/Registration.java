@@ -19,7 +19,6 @@ public class Registration {
     private String tournamentTitle;
     private String tournamentFormat;
     private String tournamentStart;
-    private int buyIn;
     private int fieldSize;
 
     public String getTournamentDate() { return Dates.date(tournamentStart); }
@@ -56,8 +55,6 @@ public class Registration {
     public void setTournamentFormat(String tournamentFormat) { this.tournamentFormat = tournamentFormat; }
     public String getTournamentStart() { return tournamentStart; }
     public void setTournamentStart(String tournamentStart) { this.tournamentStart = tournamentStart; }
-    public int getBuyIn() { return buyIn; }
-    public void setBuyIn(int buyIn) { this.buyIn = buyIn; }
     public int getFieldSize() { return fieldSize; }
     public void setFieldSize(int fieldSize) { this.fieldSize = fieldSize; }
 }

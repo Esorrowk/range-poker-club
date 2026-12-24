@@ -2,6 +2,7 @@ package club.range.dao;
 
 import club.range.db.Jdbc;
 import club.range.model.Tournament;
+import club.range.util.Dates;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -25,7 +26,7 @@ public class TournamentDao {
         t.setTitle(rs.getString("title"));
         t.setFormat(rs.getString("format"));
         t.setStartAt(rs.getString("start_at"));
-        t.setBuyIn(rs.getInt("buy_in"));
+        t.setPriceRub(rs.getInt("price_rub"));
         t.setStartingStack(rs.getInt("starting_stack"));
         t.setMaxPlayers(rs.getInt("max_players"));
         int clubId = rs.getInt("club_id");
@@ -42,14 +43,14 @@ public class TournamentDao {
         return Jdbc.queryOne(SELECT + " WHERE t.id = ?", TournamentDao::map, id);
     }
 
-    /** Ближайшие открытые турниры, с фильтром по формату (null — все). */
+    /** Предстоящие турниры, с фильтром по формату (null — все). */
     public List<Tournament> listUpcoming(String format, int limit) {
         if (format == null || format.isBlank()) {
-            return Jdbc.query(SELECT + " WHERE t.status = 'OPEN' ORDER BY t.start_at LIMIT ?",
-                    TournamentDao::map, limit);
+            return Jdbc.query(SELECT + " WHERE t.status = 'OPEN' AND t.start_at > ? ORDER BY t.start_at LIMIT ?",
+                    TournamentDao::map, Dates.now(), limit);
         }
-        return Jdbc.query(SELECT + " WHERE t.status = 'OPEN' AND t.format = ? ORDER BY t.start_at LIMIT ?",
-                TournamentDao::map, format, limit);
+        return Jdbc.query(SELECT + " WHERE t.status = 'OPEN' AND t.start_at > ? AND t.format = ? ORDER BY t.start_at LIMIT ?",
+                TournamentDao::map, Dates.now(), format, limit);
     }
 
     public List<Tournament> listFinished(int limit) {
@@ -64,17 +65,17 @@ public class TournamentDao {
 
     public int create(Tournament t) {
         return Jdbc.insert("""
-                INSERT INTO tournaments (title, format, start_at, buy_in, starting_stack, max_players, club_id, status, description)
+                INSERT INTO tournaments (title, format, start_at, price_rub, starting_stack, max_players, club_id, status, description)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                t.getTitle(), t.getFormat(), t.getStartAt(), t.getBuyIn(), t.getStartingStack(),
+                t.getTitle(), t.getFormat(), t.getStartAt(), t.getPriceRub(), t.getStartingStack(),
                 t.getMaxPlayers(), t.getClubId(), t.getStatus(), t.getDescription());
     }
 
     public void update(Tournament t) {
         Jdbc.update("""
-                UPDATE tournaments SET title = ?, format = ?, start_at = ?, buy_in = ?, starting_stack = ?,
+                UPDATE tournaments SET title = ?, format = ?, start_at = ?, price_rub = ?, starting_stack = ?,
                        max_players = ?, club_id = ?, description = ? WHERE id = ?""",
-                t.getTitle(), t.getFormat(), t.getStartAt(), t.getBuyIn(), t.getStartingStack(),
+                t.getTitle(), t.getFormat(), t.getStartAt(), t.getPriceRub(), t.getStartingStack(),
                 t.getMaxPlayers(), t.getClubId(), t.getDescription(), t.getId());
     }
 

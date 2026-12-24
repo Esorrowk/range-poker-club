@@ -1,5 +1,6 @@
 package club.range.web;
 
+import club.range.dao.TicketDao;
 import club.range.dao.UserDao;
 import club.range.model.User;
 import jakarta.servlet.FilterChain;
@@ -28,6 +29,7 @@ public class AppFilter extends HttpFilter {
     public static final String CSRF = "csrf";
     private static final SecureRandom RANDOM = new SecureRandom();
     private final UserDao users = new UserDao();
+    private final TicketDao tickets = new TicketDao();
 
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
@@ -46,7 +48,10 @@ public class AppFilter extends HttpFilter {
         if (uid instanceof Integer id) {
             User me = users.findById(id).orElse(null);
             if (me == null) session.removeAttribute(USER_ID);
-            else req.setAttribute("me", me);
+            else {
+                req.setAttribute("me", me);
+                req.setAttribute("ticketCount", tickets.countActive(id));
+            }
         }
 
         String token = (String) session.getAttribute(CSRF);

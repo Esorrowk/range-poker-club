@@ -96,7 +96,7 @@
             <div class="field ${not empty errors.topic ? 'has-error' : ''}">
                 <label for="cTopic">Тема</label>
                 <select class="input" id="cTopic" name="topic">
-                    <c:forEach var="tp" items="Турниры,Фишки и оплата,Корпоратив,Сотрудничество,Другое">
+                    <c:forEach var="tp" items="Турниры,Билеты и оплата,Корпоратив,Сотрудничество,Другое">
                         <option ${param.topic == tp ? 'selected' : ''}>${tp}</option>
                     </c:forEach>
                 </select>

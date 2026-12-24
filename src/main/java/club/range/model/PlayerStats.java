@@ -16,7 +16,6 @@ public class PlayerStats {
     private int bestPlace;          // лучшее место
     private int knockouts;          // всего выбитых соперников
     private int totalPoints;        // набрано очков рейтинга
-    private int chipsSpent;         // потрачено фишек на взносы
     private int ratingPosition;     // место в общем рейтинге
     private int totalPlayers;       // всего игроков в рейтинге
     private int upcoming;           // активных регистраций
@@ -96,8 +95,6 @@ public class PlayerStats {
     public void setKnockouts(int knockouts) { this.knockouts = knockouts; }
     public int getTotalPoints() { return totalPoints; }
     public void setTotalPoints(int totalPoints) { this.totalPoints = totalPoints; }
-    public int getChipsSpent() { return chipsSpent; }
-    public void setChipsSpent(int chipsSpent) { this.chipsSpent = chipsSpent; }
     public int getRatingPosition() { return ratingPosition; }
     public void setRatingPosition(int ratingPosition) { this.ratingPosition = ratingPosition; }
     public int getTotalPlayers() { return totalPlayers; }

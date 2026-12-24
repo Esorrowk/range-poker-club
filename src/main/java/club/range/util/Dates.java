@@ -32,6 +32,12 @@ public final class Dates {
         return toDb(LocalDateTime.now());
     }
 
+    /** Момент уже наступил. */
+    public static boolean isPast(String s) {
+        LocalDateTime t = parse(s);
+        return t != null && !t.isAfter(LocalDateTime.now());
+    }
+
     /** 12 декабря 2026, 19:00 */
     public static String full(String s) {
         LocalDateTime t = parse(s);

@@ -13,7 +13,7 @@
 
             <div class="kv">
                 <div><span>Начало</span><b>${t.startText}</b></div>
-                <div><span>Взнос</span><b class="gold">${t.buyInText} фишек</b></div>
+                <div><span>Билет</span><b class="gold">${t.priceText}</b></div>
                 <div><span>Стартовый стек</span><b>${t.stackText}</b></div>
                 <div><span>Участники</span><b>${t.registeredCount} / ${t.maxPlayers}</b></div>
             </div>
@@ -22,27 +22,26 @@
                 <c:if test="${t.open}">
                     <c:choose>
                         <c:when test="${registered}">
-                            <span class="badge badge-green" style="padding:10px 16px; font-size:.9rem">✓ Вы зарегистрированы</span>
-                            <form method="post" action="${ctx}/tournaments/unregister" class="inline-form" data-confirm="Отменить регистрацию? Взнос вернётся на баланс.">
+                            <span class="badge badge-green" style="padding:10px 16px; font-size:.9rem">✓ Билет куплен</span>
+                            <a class="btn btn-ghost" href="${ctx}/cabinet/tickets">Мои билеты</a>
+                            <c:if test="${not t.started}">
+                            <form method="post" action="${ctx}/tickets/refund" class="inline-form" data-confirm="Вернуть билет? Место за столом освободится.">
                                 <input type="hidden" name="_csrf" value="${csrf}">
-                                <input type="hidden" name="id" value="${t.id}">
-                                <button class="btn btn-danger">Отменить участие</button>
+                                <input type="hidden" name="tournament" value="${t.id}">
+                                <button class="btn btn-danger">Вернуть билет</button>
                             </form>
+                            </c:if>
+                        </c:when>
+                        <c:when test="${t.started}">
+                            <button class="btn btn-ghost btn-lg" disabled>Продажа билетов закрыта</button>
                         </c:when>
                         <c:when test="${t.full}">
-                            <button class="btn btn-ghost btn-lg" disabled>Все места заняты</button>
-                        </c:when>
-                        <c:when test="${empty me}">
-                            <a class="btn btn-primary btn-lg" href="${ctx}/login?next=/tournaments/view?id=${t.id}">Войти и зарегистрироваться</a>
+                            <button class="btn btn-ghost btn-lg" disabled>Все билеты проданы</button>
                         </c:when>
                         <c:otherwise>
-                            <form method="post" action="${ctx}/tournaments/register" class="inline-form">
-                                <input type="hidden" name="_csrf" value="${csrf}">
-                                <input type="hidden" name="id" value="${t.id}">
-                                <button class="btn btn-primary btn-lg">Зарегистрироваться за ${t.buyInText} фишек</button>
-                            </form>
-                            <span class="muted small">Ваш баланс: <b class="gold">${me.balanceText}</b>
-                                <c:if test="${me.chipBalance < t.buyIn}"> · <a href="${ctx}/chips">пополнить</a></c:if></span>
+                            <a class="btn btn-primary btn-lg" href="${ctx}/tickets/checkout?tournament=${t.id}">
+                                <svg width="18" height="18"><use href="${ic}#i-ticket"/></svg>${t.free ? 'Получить бесплатный билет' : 'Купить билет за '}${t.free ? '' : t.priceText}</a>
+                            <span class="muted small">Осталось мест: <b class="green">${t.spotsLeft}</b></span>
                         </c:otherwise>
                     </c:choose>
                 </c:if>
@@ -58,10 +57,10 @@
 <section class="section-sm">
     <div class="container grid grid-side">
         <div>
-            <h2 style="font-size:1.5rem">${t.finished ? 'Итоги турнира' : 'Зарегистрированные игроки'}</h2>
+            <h2 style="font-size:1.5rem">${t.finished ? 'Итоги турнира' : 'Участники с билетами'}</h2>
             <c:choose>
                 <c:when test="${empty players}">
-                    <div class="card empty"><svg><use href="${ic}#i-users"/></svg><p>Пока никто не зарегистрировался. Будьте первым!</p></div>
+                    <div class="card empty"><svg><use href="${ic}#i-users"/></svg><p>Билеты ещё никто не купил. Будьте первым!</p></div>
                 </c:when>
                 <c:otherwise>
                     <div class="table-wrap">
@@ -100,6 +99,13 @@
                 <li>10 очков за каждого «пересиженного» соперника + 10 за участие</li>
                 <li>Призёрам: +100 / +60 / +30</li>
                 <li>Нокаут: +${t.format == 'KNOCKOUT' ? 15 : 5} очков</li>
+            </ul>
+            <hr class="divider" style="margin:20px 0">
+            <h4>Что входит в билет</h4>
+            <ul class="muted small" style="padding-left:18px; margin:10px 0 0">
+                <li>Место за столом и работа дилера</li>
+                <li>Стартовый стек ${t.stackText} — одинаковый у всех</li>
+                <li>Очки в рейтинг RANGE по итогам турнира</li>
             </ul>
             <hr class="divider" style="margin:20px 0">
             <div class="notice gold"><svg><use href="${ic}#i-info"/></svg>

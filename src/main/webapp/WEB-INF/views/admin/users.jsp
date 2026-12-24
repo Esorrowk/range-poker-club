@@ -13,7 +13,7 @@
 
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Игрок</th><th>Контакты</th><th class="num">Рейтинг</th><th class="num">Фишки</th><th>Начислить / списать</th><th>Роль</th></tr></thead>
+                <thead><tr><th>Игрок</th><th>Контакты</th><th class="num">Рейтинг</th><th class="num">Билеты</th><th class="num">Оплачено</th><th>Роль</th></tr></thead>
                 <tbody>
                 <c:forEach var="u" items="${users}">
                     <tr>
@@ -22,17 +22,8 @@
                             <span><b><c:out value="${u.nickname}"/></b><small><c:out value="${u.fullName}"/></small></span></a></td>
                         <td class="small"><c:out value="${u.email}"/><br><span class="muted"><c:out value="${u.phone}"/></span></td>
                         <td class="num">${u.rating}</td>
-                        <td class="num gold"><b>${u.balanceText}</b></td>
-                        <td>
-                            <form class="inline-form" method="post" action="${ctx}/admin/users/chips">
-                                <input type="hidden" name="_csrf" value="${csrf}">
-                                <input type="hidden" name="id" value="${u.id}">
-                                <input type="hidden" name="q" value="${fn:escapeXml(q)}">
-                                <input class="input" type="number" name="delta" placeholder="±" style="width:90px" required>
-                                <input class="input" name="comment" placeholder="Комментарий" style="width:140px">
-                                <button class="btn btn-ghost btn-sm">OK</button>
-                            </form>
-                        </td>
+                        <td class="num">${u.ticketCount}</td>
+                        <td class="num gold"><b>${u.spentText}</b></td>
                         <td>
                             <form class="inline-form" method="post" action="${ctx}/admin/users/role">
                                 <input type="hidden" name="_csrf" value="${csrf}">

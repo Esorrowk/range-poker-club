@@ -26,9 +26,9 @@
         </a>
 
         <nav class="nav" id="nav">
-            <a href="${ctx}/tournaments" class="${fn:startsWith(path, '/tournaments') ? 'active' : ''}">Турниры</a>
+            <a href="${ctx}/tournaments" class="${fn:startsWith(path, '/tournaments') || fn:startsWith(path, '/tickets') ? 'active' : ''}">Турниры</a>
             <a href="${ctx}/rating" class="${path == '/rating' || path == '/player' ? 'active' : ''}">Рейтинг</a>
-            <a href="${ctx}/chips" class="${fn:startsWith(path, '/chips') ? 'active' : ''}">Фишки</a>
+            <a href="${ctx}/rules" class="${path == '/rules' ? 'active' : ''}">Правила</a>
             <a href="${ctx}/franchise" class="${path == '/franchise' ? 'active' : ''}">Франшиза</a>
             <a href="${ctx}/contacts" class="${path == '/contacts' ? 'active' : ''}">Контакты</a>
         </nav>
@@ -37,9 +37,9 @@
             <c:choose>
                 <c:when test="${not empty me}">
                     <c:if test="${not me.admin}">
-                    <a class="balance-pill" href="${ctx}/cabinet/wallet" title="Баланс клубных фишек">
-                        <svg class="chip-ico"><use href="${ic}#chip"/></svg>
-                        <span data-balance>${me.balanceText}</span><span class="lbl">фишек</span>
+                    <a class="balance-pill" href="${ctx}/cabinet/tickets" title="Билеты на предстоящие турниры">
+                        <svg class="pill-ico"><use href="${ic}#i-ticket"/></svg>
+                        <span class="lbl">Билеты</span><span data-tickets>${ticketCount}</span>
                     </a>
                     </c:if>
                     <c:if test="${me.admin}"><a class="btn btn-ghost btn-sm" href="${ctx}/admin">Админ-панель</a></c:if>
@@ -51,7 +51,7 @@
                                 <span class="muted small"><c:out value="${me.email}"/></span>
                             </div>
                             <a href="${ctx}/cabinet"><svg width="18" height="18"><use href="${ic}#i-chart"/></svg>Моя статистика</a>
-                            <a href="${ctx}/cabinet/wallet"><svg width="18" height="18"><use href="${ic}#i-wallet"/></svg>Фишки и заказы</a>
+                            <a href="${ctx}/cabinet/tickets"><svg width="18" height="18"><use href="${ic}#i-ticket"/></svg>Мои билеты</a>
                             <a href="${ctx}/cabinet/settings"><svg width="18" height="18"><use href="${ic}#i-settings"/></svg>Настройки</a>
                             <c:if test="${me.admin}">
                                 <a href="${ctx}/admin"><svg width="18" height="18"><use href="${ic}#i-dashboard"/></svg>Панель администратора</a>

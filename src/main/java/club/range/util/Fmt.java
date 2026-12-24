@@ -24,7 +24,8 @@ public final class Fmt {
         return num(n) + " ₽";
     }
 
-    public static String signed(long n) {
-        return (n > 0 ? "+" : n < 0 ? "−" : "") + num(Math.abs(n));
+    /** Цена билета: 990 ₽ или «Бесплатно». */
+    public static String price(long n) {
+        return n == 0 ? "Бесплатно" : rub(n);
     }
 }

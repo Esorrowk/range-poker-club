@@ -4,8 +4,6 @@ import club.range.dao.RegistrationDao;
 import club.range.dao.TournamentDao;
 import club.range.model.Tournament;
 import club.range.model.User;
-import club.range.service.ServiceException;
-import club.range.service.TournamentService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,8 +14,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Турниры: /tournaments — расписание, /tournaments/view?id= — карточка турнира,
- * POST /tournaments/register и /tournaments/unregister — запись и отмена.
+ * Турниры: /tournaments — расписание, /tournaments/view?id= — карточка турнира
+ * с кнопкой покупки билета и списком участников.
  */
 @WebServlet("/tournaments/*")
 public class TournamentServlet extends BaseServlet {
@@ -25,7 +23,6 @@ public class TournamentServlet extends BaseServlet {
     private static final Set<String> FORMATS = Set.of("FREEZEOUT", "KNOCKOUT", "DEEPSTACK", "TURBO");
     private final TournamentDao tournaments = new TournamentDao();
     private final RegistrationDao registrations = new RegistrationDao();
-    private final TournamentService service = new TournamentService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -52,29 +49,5 @@ public class TournamentServlet extends BaseServlet {
         req.setAttribute("players", registrations.listByTournament(t.get().getId()));
         req.setAttribute("registered", me != null && registrations.exists(t.get().getId(), me.getId()));
         render(req, resp, "tournament", t.get().getTitle());
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        int id = intParam(req, "id", 0);
-        String back = "/tournaments/view?id=" + id;
-        User me = requireUser(req, resp, back);
-        if (me == null) return;
-        try {
-            switch (req.getPathInfo() == null ? "" : req.getPathInfo()) {
-                case "/register" -> {
-                    service.register(me.getId(), id);
-                    flash(req, "success", "Вы зарегистрированы на турнир. Взнос списан с баланса фишек. Удачи за столом!");
-                }
-                case "/unregister" -> {
-                    service.unregister(me.getId(), id);
-                    flash(req, "info", "Регистрация отменена, фишки возвращены на баланс");
-                }
-                default -> { notFound(resp); return; }
-            }
-        } catch (ServiceException e) {
-            flash(req, "error", e.getMessage());
-        }
-        redirect(req, resp, safeNext(req.getParameter("back"), back));
     }
 }

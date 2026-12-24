@@ -4,7 +4,7 @@
     <div class="container">
         <div class="eyebrow">Расписание</div>
         <h1>Турниры RANGE</h1>
-        <p class="lead">Регистрируйтесь онлайн — взнос спишется с баланса клубных фишек. Отменить участие можно до начала турнира.</p>
+        <p class="lead">Выберите турнир и купите билет онлайн — место за столом сразу закрепится за вами. Вернуть билет можно до начала турнира.</p>
     </div>
 </section>
 
@@ -48,7 +48,7 @@
                         <span class="badge badge-gold">${t.formatLabel}</span>
                     </div>
                     <h3><c:out value="${t.title}"/></h3>
-                    <p class="muted small mb-0">${t.registeredCount} участников · взнос ${t.buyInText} фишек</p>
+                    <p class="muted small mb-0">${t.registeredCount} участников · билет: ${t.priceText}</p>
                     <p class="gold small mt-1 mb-0">Смотреть результаты →</p>
                 </a>
             </c:forEach>

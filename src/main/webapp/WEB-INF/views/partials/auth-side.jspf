@@ -3,8 +3,8 @@
         <div class="eyebrow">RANGE poker club</div>
         <h2>Покер как спорт.<br>Рейтинг как цель.</h2>
         <ul>
-            <li><svg><use href="${ic}#i-gift"/></svg>500 фишек в подарок при регистрации</li>
-            <li><svg><use href="${ic}#i-calendar"/></svg>Онлайн-запись на турниры в один клик</li>
+            <li><svg><use href="${ic}#i-gift"/></svg>Новичковый турнир — бесплатно</li>
+            <li><svg><use href="${ic}#i-calendar"/></svg>Билеты на турниры онлайн, без звонков</li>
             <li><svg><use href="${ic}#i-chart"/></svg>Личная статистика и график рейтинга</li>
             <li><svg><use href="${ic}#i-shield"/></svg>Без денежных ставок — только мастерство</li>
         </ul>

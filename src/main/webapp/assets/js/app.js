@@ -57,7 +57,7 @@
 
     /* ---------- Оплата: способ, маски и превью карты ---------- */
     const payForm = $('#payForm');
-    if (payForm) {
+    if (payForm && $('#cardFields')) {
         const cardFields = $('#cardFields'), sbpFields = $('#sbpFields');
         $$('input[name="method"]', payForm).forEach(r => r.addEventListener('change', () => {
             const sbp = r.value === 'SBP' && r.checked;
@@ -80,19 +80,20 @@
         });
         cvc.addEventListener('input', () => { cvc.value = cvc.value.replace(/\D/g, '').slice(0, 3); });
 
-        // проверка согласия до отправки, чтобы не терять введённые данные
-        payForm.addEventListener('submit', e => {
-            const agree = $('input[name="agree"]', payForm);
-            if (!agree.checked) {
-                e.preventDefault();
-                agree.closest('.check').classList.add('red');
-                agree.focus();
-            }
-        });
         holder.addEventListener('input', () => {
             $('#holderPreview').textContent = holder.value.toUpperCase() || 'IVAN PETROV';
         });
     }
+
+    // проверка согласия до отправки, чтобы не терять введённые данные
+    if (payForm) payForm.addEventListener('submit', e => {
+        const agree = $('input[name="agree"]', payForm);
+        if (!agree.checked) {
+            e.preventDefault();
+            agree.closest('.check').classList.add('red');
+            agree.focus();
+        }
+    });
 
     /* ---------- Франшиза: выбор формата из карточки ---------- */
     $$('[data-plan]').forEach(a => a.addEventListener('click', () => {
@@ -144,13 +145,13 @@
         counters.forEach(c => io.observe(c));
     }
 
-    /* ---------- Актуальный баланс через REST API (/api/me) ---------- */
-    const balances = $$('[data-balance]');
-    if (balances.length) {
+    /* ---------- Актуальное число билетов через REST API (/api/me) ---------- */
+    const counts = $$('[data-tickets]');
+    if (counts.length) {
         const refresh = () => fetch(ctx + '/api/me', { credentials: 'same-origin' })
             .then(r => r.ok ? r.json() : null)
             .then(data => {
-                if (data) balances.forEach(b => { b.textContent = data.chipBalance.toLocaleString('ru-RU'); });
+                if (data) counts.forEach(c => { c.textContent = data.activeTickets; });
             })
             .catch(() => {});
         document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
